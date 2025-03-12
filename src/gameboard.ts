@@ -1,0 +1,75 @@
+import { Orientation } from "./orientation";
+import Point from "./point";
+import Ship from "./ship";
+
+export default class Gameboard {
+  private _size: number;
+  private _ships: Map<String, Ship> = new Map();
+  private _hits: Map<String, boolean> = new Map();
+  private _upperLeft: Point = new Point(0, 0);
+  private _lowerRight: Point;
+
+  constructor(size: number) {
+    if (size <= 0) throw new Error("Gameboard size must be greater than 0");
+    this._size = size;
+    this._lowerRight = new Point(this._size - 1, this._size - 1);
+  }
+
+  get size(): number {
+    return this._size;
+  }
+
+  // Refactor in the future, this probably could just accept a Point object
+  placeShip(
+    x: number,
+    y: number,
+    length: number,
+    orientation: Orientation
+  ): void {
+    const newShip = new Ship(length, orientation);
+    const points: Point[] = [];
+    for (let i = 0; i < length; i++) {
+      if (orientation === Orientation.Horizontal) {
+        points.push(new Point(x + i, y));
+      } else {
+        points.push(new Point(x, y + i));
+      }
+    }
+
+    points.forEach((point) => {
+      if (!this.withinGameboard(point))
+        throw new Error("Ship is placed outside of gameboard");
+      else if (this.hasShipAtPoint(point))
+        throw new Error("Ships cannot collide");
+      else if (this.adjactentToOtherShip(point))
+        throw new Error("Ships cannot be placed adjacent to each other");
+      else this._ships.set(point.toString(), newShip);
+    });
+  }
+
+  hasShip(x: number, y: number): boolean {
+    const point = new Point(x, y);
+    return this.hasShipAtPoint(point);
+  }
+
+  private adjactentToOtherShip(point: Point) {
+    for (let x = point.x - 1; x <= point.x + 1; x++) {
+      for (let y = point.y - 1; y <= point.y + 1; y++) {
+        if (
+          this.hasShipAtPoint(new Point(x, y)) &&
+          x != point.x &&
+          y != point.y
+        )
+          return true;
+      }
+    }
+  }
+
+  private withinGameboard(point: Point): boolean {
+    return point.follows(this._upperLeft) && this._lowerRight.follows(point);
+  }
+
+  private hasShipAtPoint(point: Point): boolean {
+    return this._ships.has(point.toString());
+  }
+}
