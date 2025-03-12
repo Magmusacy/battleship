@@ -75,3 +75,17 @@ test("receiveAttack adds a miss/hit to hits map", () => {
   expect(gameboard.hasHit(new Point(3, 3))).toBeTruthy();
   expect(gameboard.hasHit(new Point(1, 0))).toBeFalsy();
 });
+
+test("allShipsSunk returns true if all ships are sunk", () => {
+  const gameboard = new Gameboard(5);
+  gameboard.placeShip(0, 0, 2, Orientation.Horizontal);
+  gameboard.placeShip(2, 2, 2, Orientation.Vertical);
+  gameboard.receiveAttack(new Point(0, 0));
+  expect(gameboard.allShipsSunk()).toBeFalsy();
+  gameboard.receiveAttack(new Point(1, 0));
+  expect(gameboard.allShipsSunk()).toBeFalsy();
+  gameboard.receiveAttack(new Point(2, 2));
+  expect(gameboard.allShipsSunk()).toBeFalsy();
+  gameboard.receiveAttack(new Point(2, 3));
+  expect(gameboard.allShipsSunk()).toBeTruthy();
+});

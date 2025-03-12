@@ -71,6 +71,14 @@ export default class Gameboard {
     this._hits.set(point.toString(), true);
   }
 
+  allShipsSunk(): boolean {
+    for (const ship of this._ships.values()) {
+      if (!ship.isSunk()) return false;
+    }
+
+    return true;
+  }
+
   private adjactentToOtherShip(point: Point) {
     for (let x = point.x - 1; x <= point.x + 1; x++) {
       for (let y = point.y - 1; y <= point.y + 1; y++) {
