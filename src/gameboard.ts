@@ -52,6 +52,25 @@ export default class Gameboard {
     return this.hasShipAtPoint(point);
   }
 
+  shipAt(point: Point): Ship | undefined {
+    return this._ships.get(point.toString());
+  }
+
+  hasHit(point: Point): boolean {
+    return this._hits.get(point.toString()) ?? false;
+  }
+
+  receiveAttack(point: Point): void {
+    if (!this.withinGameboard(point))
+      throw new Error("Point is outside of gameboard");
+    else if (this.hasShipAtPoint(point)) {
+      const ship = this._ships.get(point.toString());
+      ship?.hit();
+    }
+
+    this._hits.set(point.toString(), true);
+  }
+
   private adjactentToOtherShip(point: Point) {
     for (let x = point.x - 1; x <= point.x + 1; x++) {
       for (let y = point.y - 1; y <= point.y + 1; y++) {
