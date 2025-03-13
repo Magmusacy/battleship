@@ -43,7 +43,10 @@ export default class Gameboard {
         throw new Error("Ships cannot collide");
       else if (this.adjactentToOtherShip(point))
         throw new Error("Ships cannot be placed adjacent to each other");
-      else this._ships.set(point.toString(), newShip);
+    });
+
+    points.forEach((point) => {
+      this._ships.set(point.toString(), newShip);
     });
   }
 

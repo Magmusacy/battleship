@@ -35,6 +35,14 @@ test("throws an error when ship is placed outside of gameboard", () => {
   expect(() => gameboard.placeShip(5, 5, 2, Orientation.Vertical)).toThrow();
 });
 
+test("does not place half of the ship when ship is placed outside of gameboard", () => {
+  const gameboard = new Gameboard(5);
+  expect(() => gameboard.placeShip(3, 3, 5, Orientation.Vertical)).toThrow();
+  expect(gameboard.hasShip(3, 3)).toBeFalsy();
+  expect(gameboard.hasShip(3, 4)).toBeFalsy();
+  expect(gameboard.hasShip(3, 5)).toBeFalsy();
+});
+
 test("throws an error when ship is placed adjacent to another ship", () => {
   const gameboard = new Gameboard(5);
   gameboard.placeShip(0, 0, 2, Orientation.Horizontal);
