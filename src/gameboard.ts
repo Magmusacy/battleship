@@ -67,8 +67,8 @@ export default class Gameboard {
     if (!this.withinGameboard(point))
       throw new Error("Point is outside of gameboard");
     else if (this.hasShipAtPoint(point)) {
-      const ship = this._ships.get(point.toString());
-      ship?.hit();
+      const ship = this._ships.get(point.toString())!;
+      ship.hit();
     }
 
     this._hits.set(point.toString(), true);
