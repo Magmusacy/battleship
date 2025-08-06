@@ -1,11 +1,9 @@
 import Player from "./player";
 import Gameboard from "./gameboard";
-import Ship from "./ship";
 import "../src/styles.css";
 import { PlayerType } from "./playertype";
 import Point from "./point";
 import { Orientation } from "./orientation";
-import { renderBoard } from "./boardRederer";
 import GameController from "./gameController";
 
 const player = new Player(PlayerType.Human);

@@ -43,7 +43,7 @@ test("does not place half of the ship when ship is placed outside of gameboard",
   expect(gameboard.hasShip(new Point(3, 5))).toBeFalsy();
 });
 
-test.only("throws an error when ship is placed adjacent to another ship", () => {
+test("throws an error when ship is placed adjacent to another ship", () => {
   const gameboard = new Gameboard(10);
   gameboard.placeShip(0, 0, 2, Orientation.Horizontal);
   gameboard.placeShip(3, 2, 2, Orientation.Vertical);

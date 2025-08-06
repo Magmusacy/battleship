@@ -5,7 +5,7 @@ import Ship from "./ship";
 export default class Gameboard {
   private _size: number;
   private _ships: Map<string, Ship> = new Map();
-  private _hits: Map<string, boolean> = new Map();
+  private _hits: Set<string> = new Set();
   private _lowerLeft: Point = new Point(0, 0);
   private _upperRight: Point;
   readonly id: string;
@@ -27,6 +27,10 @@ export default class Gameboard {
 
   get lowerLeft(): Point {
     return this._lowerLeft;
+  }
+
+  get hits(): ReadonlySet<string> {
+    return this._hits;
   }
 
   // Refactor in the future, this probably could just accept a Point object
@@ -69,7 +73,7 @@ export default class Gameboard {
   }
 
   hasHit(point: Point): boolean {
-    return this._hits.get(point.toString()) ?? false;
+    return this._hits.has(point.toString()) ?? false;
   }
 
   receiveAttack(point: Point): void {
@@ -80,7 +84,7 @@ export default class Gameboard {
       ship.hit();
     }
 
-    this._hits.set(point.toString(), true);
+    this._hits.add(point.toString());
   }
 
   allShipsSunk(): boolean {
