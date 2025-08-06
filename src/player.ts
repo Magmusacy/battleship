@@ -6,9 +6,9 @@ export default class Player {
   private _gameboard: Gameboard;
 
   // For now the gameboard has fixed size
-  constructor(type: PlayerType) {
+  constructor(type: PlayerType, gameboard: Gameboard = new Gameboard(10)) {
     this._type = type;
-    this._gameboard = new Gameboard(10);
+    this._gameboard = gameboard;
   }
 
   get type(): PlayerType {

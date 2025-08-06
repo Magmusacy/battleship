@@ -5,12 +5,12 @@ import Point from "../src/point";
 test("correctly places ships that do not collide", () => {
   const gameboard = new Gameboard(7);
   gameboard.placeShip(0, 0, 2, Orientation.Horizontal);
-  expect(gameboard.hasShip(0, 0)).toBeTruthy();
-  expect(gameboard.hasShip(1, 0)).toBeTruthy();
+  expect(gameboard.hasShip(new Point(0, 0))).toBeTruthy();
+  expect(gameboard.hasShip(new Point(1, 0))).toBeTruthy();
 
   gameboard.placeShip(2, 2, 2, Orientation.Vertical);
-  expect(gameboard.hasShip(2, 2)).toBeTruthy();
-  expect(gameboard.hasShip(2, 3)).toBeTruthy();
+  expect(gameboard.hasShip(new Point(2, 2))).toBeTruthy();
+  expect(gameboard.hasShip(new Point(2, 3))).toBeTruthy();
 });
 
 test("correctly initializes gameboard with specified size", () => {
@@ -38,16 +38,18 @@ test("throws an error when ship is placed outside of gameboard", () => {
 test("does not place half of the ship when ship is placed outside of gameboard", () => {
   const gameboard = new Gameboard(5);
   expect(() => gameboard.placeShip(3, 3, 5, Orientation.Vertical)).toThrow();
-  expect(gameboard.hasShip(3, 3)).toBeFalsy();
-  expect(gameboard.hasShip(3, 4)).toBeFalsy();
-  expect(gameboard.hasShip(3, 5)).toBeFalsy();
+  expect(gameboard.hasShip(new Point(3, 3))).toBeFalsy();
+  expect(gameboard.hasShip(new Point(3, 4))).toBeFalsy();
+  expect(gameboard.hasShip(new Point(3, 5))).toBeFalsy();
 });
 
-test("throws an error when ship is placed adjacent to another ship", () => {
-  const gameboard = new Gameboard(5);
+test.only("throws an error when ship is placed adjacent to another ship", () => {
+  const gameboard = new Gameboard(10);
   gameboard.placeShip(0, 0, 2, Orientation.Horizontal);
+  gameboard.placeShip(3, 2, 2, Orientation.Vertical);
   expect(() => gameboard.placeShip(0, 1, 2, Orientation.Horizontal)).toThrow();
   expect(() => gameboard.placeShip(2, 0, 2, Orientation.Vertical)).toThrow();
+  expect(() => gameboard.placeShip(3, 4, 1, Orientation.Vertical)).toThrow();
 });
 
 test("getter for ship returns correct ship or undefined", () => {

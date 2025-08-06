@@ -4,19 +4,29 @@ import Ship from "./ship";
 
 export default class Gameboard {
   private _size: number;
-  private _ships: Map<String, Ship> = new Map();
-  private _hits: Map<String, boolean> = new Map();
-  private _upperLeft: Point = new Point(0, 0);
-  private _lowerRight: Point;
+  private _ships: Map<string, Ship> = new Map();
+  private _hits: Map<string, boolean> = new Map();
+  private _lowerLeft: Point = new Point(0, 0);
+  private _upperRight: Point;
+  readonly id: string;
 
   constructor(size: number) {
     if (size <= 0) throw new Error("Gameboard size must be greater than 0");
     this._size = size;
-    this._lowerRight = new Point(this._size - 1, this._size - 1);
+    this._upperRight = new Point(this._size - 1, this._size - 1);
+    this.id = crypto.randomUUID();
   }
 
   get size(): number {
     return this._size;
+  }
+
+  get upperRight(): Point {
+    return this._upperRight;
+  }
+
+  get lowerLeft(): Point {
+    return this._lowerLeft;
   }
 
   // Refactor in the future, this probably could just accept a Point object
@@ -50,8 +60,7 @@ export default class Gameboard {
     });
   }
 
-  hasShip(x: number, y: number): boolean {
-    const point = new Point(x, y);
+  hasShip(point: Point): boolean {
     return this.hasShipAtPoint(point);
   }
 
@@ -87,8 +96,7 @@ export default class Gameboard {
       for (let y = point.y - 1; y <= point.y + 1; y++) {
         if (
           this.hasShipAtPoint(new Point(x, y)) &&
-          x != point.x &&
-          y != point.y
+          !(x == point.x && y == point.y)
         )
           return true;
       }
@@ -96,7 +104,7 @@ export default class Gameboard {
   }
 
   private withinGameboard(point: Point): boolean {
-    return point.follows(this._upperLeft) && this._lowerRight.follows(point);
+    return point.follows(this._lowerLeft) && this._upperRight.follows(point);
   }
 
   private hasShipAtPoint(point: Point): boolean {

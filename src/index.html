@@ -6,7 +6,39 @@
     <title>Battleship</title>
   </head>
   <body>
-    <script type="module" src="/dom.ts"></script>
-    <h1 class="hover:bg-green-500">Siema</h1>
+    <script type="module" src="main.ts" defer></script>
+
+    <main class="w-full h-screen flex flex-col justify-center items-center">
+      <h1
+        class="h-1/5 text-5xl font-extrabold text-blue-700 drop-shadow-lg mb-6 tracking-wide"
+      >
+        🚢 Battleship 🚢
+      </h1>
+      <div
+        class="h-3/5 border-2 w-screen flex justify-evenly"
+        id="game-container"
+      >
+        <div>
+          <div
+            class="font-mono text-center text-2xl border-gray-100 border-b-2"
+          >
+            Player board
+          </div>
+          <div id="player-board"></div>
+        </div>
+        <div>
+          <div
+            class="font-mono text-center text-2xl border-gray-100 border-b-2 mb-2"
+          >
+            Computer board
+          </div>
+          <div id="computer-board"></div>
+        </div>
+      </div>
+      <div class="h-1/5">
+        <div id="status"></div>
+        <button id="start-game">Start Game</button>
+      </div>
+    </main>
   </body>
 </html>
