@@ -29,30 +29,37 @@ export default class GameController {
   }
 
   private setupEventListeners() {
-    document.addEventListener("click", (event) => {
-      const target = event.target as HTMLElement;
-
-      if (target.dataset.x && target.dataset.y) {
-        const x = parseInt(target.dataset.x);
-        const y = parseInt(target.dataset.y);
-        if (
-          this.gameState === "playerTurn" &&
-          target.dataset.boardId === this.computer.gameboard.id
-        ) {
-          this.playerTurn(x, y);
-        }
-      }
-    });
+    document.addEventListener("click", this.handleClick);
   }
+
+  private handleClick = (event: Event) => {
+    const target = event.target as HTMLElement;
+
+    if (target.dataset.x && target.dataset.y) {
+      const x = parseInt(target.dataset.x);
+      const y = parseInt(target.dataset.y);
+      if (
+        this.gameState === "playerTurn" &&
+        target.dataset.boardId === this.computer.gameboard.id
+      ) {
+        this.playerTurn(x, y);
+      }
+    }
+  };
 
   private playerTurn(x: number, y: number): void {
     const point = new Point(x, y);
     if (this.computer.gameboard.hasHit(point)) return;
     this.computer.gameboard.receiveAttack(point);
     this.renderComputerBoard();
-    this.gameState = "computerTurn";
+    if (this.isGameOver()) {
+      document.removeEventListener("click", this.handleClick);
+      console.log("Player won");
+      return;
+    }
 
     setTimeout(() => {
+      this.gameState = "computerTurn";
       this.computerTurn();
     }, 100);
   }
@@ -64,7 +71,21 @@ export default class GameController {
 
     this.player.gameboard.receiveAttack(attackPoint);
     this.renderPlayerBoard();
+    if (this.isGameOver()) {
+      console.log("Computer won");
+      document.removeEventListener("click", this.handleClick);
+      return;
+    }
+
     this.gameState = "playerTurn";
+  }
+
+  private isGameOver() {
+    if (this.gameState === "computerTurn") {
+      return this.player.gameboard.allShipsSunk();
+    } else {
+      return this.computer.gameboard.allShipsSunk();
+    }
   }
 
   // dodaj false zeby nie pokazywac elementow
