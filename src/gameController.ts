@@ -1,20 +1,30 @@
-import { AIStrategy, RandomAIStrategy } from "./aiStrategy";
+import { AIStrategy, RandomAIStrategy } from "./AIStrategy";
 import { renderBoard } from "./boardRenderer";
+import Gameboard from "./gameboard";
 import Player from "./player";
 import Point from "./point";
+
+export interface GameEvent {
+  type:
+    | "playerTurn"
+    | "computerTurn"
+    | "gameStarted"
+    | "gameOver"
+    | "boardUpdated";
+  data?: {
+    winner?: "player" | "computer";
+    playerBoard?: Gameboard;
+    computerBoard?: Gameboard;
+  };
+}
 
 export default class GameController {
   private gameState: "playerTurn" | "computerTurn" | "notStarted" | "gameOver" =
     "notStarted";
   private player;
-  private playerBoardElement = document.getElementById(
-    "player-board"
-  ) as HTMLDivElement;
   private computer;
-  private computerBoardElement = document.getElementById(
-    "computer-board"
-  ) as HTMLDivElement;
   private aiStrategy: AIStrategy;
+  private observers: Array<(gameEvent: GameEvent) => void> = [];
 
   constructor(
     player: Player,
@@ -23,61 +33,94 @@ export default class GameController {
   ) {
     this.player = player;
     this.computer = computer;
-    this.setupEventListeners();
-    this.renderComputerBoard();
-    this.renderPlayerBoard();
+    // this.setupEventListeners();
+    // this.renderComputerBoard();
+    // this.renderPlayerBoard();
     this.aiStrategy = aiStrategy;
   }
 
-  private setupEventListeners() {
-    document.addEventListener("click", this.handleClick);
+  subscribe(callback: (event: GameEvent) => void): void {
+    this.observers.push(callback);
   }
 
-  private handleClick = (event: Event) => {
-    const target = event.target as HTMLElement;
-    if (target.dataset.x && target.dataset.y) {
-      const x = parseInt(target.dataset.x);
-      const y = parseInt(target.dataset.y);
-      if (
-        this.gameState === "playerTurn" &&
-        target.dataset.boardId === this.computer.gameboard.id
-      ) {
-        this.playerTurn(x, y);
-      }
-    }
-  };
+  unsubscribe(callback: (event: GameEvent) => void): void {
+    this.observers = this.observers.filter((obs) => obs !== callback);
+  }
 
-  private playerTurn(x: number, y: number): void {
+  private emit(event: GameEvent): void {
+    this.observers.forEach((obs) => obs(event));
+  }
+
+  startGame(): void {
+    this.gameState = "playerTurn";
+    this.emit({
+      type: "gameStarted",
+      data: {
+        playerBoard: this.player.gameboard,
+        computerBoard: this.computer.gameboard,
+      },
+    });
+    this.emit({
+      type: "playerTurn",
+    });
+  }
+
+  playerAttack(x: number, y: number): boolean {
+    if (this.gameState !== "playerTurn") return false;
+
     const point = new Point(x, y);
-    if (this.computer.gameboard.hasHit(point)) return;
+    if (this.computer.gameboard.hasHit(point)) return false;
     this.computer.gameboard.receiveAttack(point);
-    this.renderComputerBoard();
-    if (this.isGameOver()) {
-      document.removeEventListener("click", this.handleClick);
-      console.log("Player won");
-      return;
+
+    this.emit({
+      type: "boardUpdated",
+      data: {
+        computerBoard: this.computer.gameboard,
+      },
+    });
+
+    if (this.computer.gameboard.allShipsSunk()) {
+      this.emit({
+        type: "gameOver",
+        data: {
+          winner: "player",
+        },
+      });
+      return true;
     }
 
-    setTimeout(() => {
-      this.gameState = "computerTurn";
-      this.computerTurn();
-    }, 100);
+    this.gameState = "computerTurn";
+    this.emit({
+      type: "computerTurn",
+    });
+
+    setTimeout(() => this.computerAttack(), 1000);
+    return true;
   }
 
-  private computerTurn(): void {
-    let attackPoint: Point = this.aiStrategy.getAttackPoint(
-      this.player.gameboard
-    );
-
+  private computerAttack(): void {
+    const attackPoint = this.aiStrategy.getAttackPoint(this.player.gameboard);
     this.player.gameboard.receiveAttack(attackPoint);
-    this.renderPlayerBoard();
-    if (this.isGameOver()) {
-      console.log("Computer won");
-      document.removeEventListener("click", this.handleClick);
-      return;
+    this.emit({
+      type: "boardUpdated",
+      data: {
+        playerBoard: this.player.gameboard,
+      },
+    });
+
+    if (this.player.gameboard.allShipsSunk()) {
+      this.emit({
+        type: "gameOver",
+        data: {
+          winner: "computer",
+        },
+      });
     }
 
     this.gameState = "playerTurn";
+    this.emit({
+      type: "playerTurn",
+    });
   }
 
   private isGameOver() {
@@ -88,12 +131,15 @@ export default class GameController {
     }
   }
 
-  // dodaj false zeby nie pokazywac elementow
-  renderComputerBoard() {
-    this.computerBoardElement.innerHTML = renderBoard(this.computer.gameboard);
+  getGameState() {
+    return this.gameState;
   }
 
-  renderPlayerBoard() {
-    this.playerBoardElement.innerHTML = renderBoard(this.player.gameboard);
+  getPlayer() {
+    return this.player;
+  }
+
+  getComputer() {
+    return this.computer;
   }
 }

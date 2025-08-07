@@ -63,7 +63,7 @@ export function renderBoard(gameboard: Gameboard, hideShips: boolean = false) {
           }
         } else {
           if (gameboard.hasShip(point) && !hideShips) {
-            cellClasses += " bg-blue-200";
+            cellClasses += " bg-blue-100";
           }
         }
 
