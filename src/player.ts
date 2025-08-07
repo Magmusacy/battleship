@@ -18,4 +18,8 @@ export default class Player {
   get gameboard(): Gameboard {
     return this._gameboard;
   }
+
+  set gameboard(gameboard: Gameboard) {
+    this._gameboard = gameboard;
+  }
 }

@@ -1,10 +1,11 @@
 import { AIStrategy, RandomAIStrategy } from "./aiStrategy";
-import { renderBoard } from "./boardRederer";
+import { renderBoard } from "./boardRenderer";
 import Player from "./player";
 import Point from "./point";
 
 export default class GameController {
-  private gameState: "playerTurn" | "computerTurn" = "playerTurn";
+  private gameState: "playerTurn" | "computerTurn" | "notStarted" | "gameOver" =
+    "notStarted";
   private player;
   private playerBoardElement = document.getElementById(
     "player-board"
@@ -34,7 +35,6 @@ export default class GameController {
 
   private handleClick = (event: Event) => {
     const target = event.target as HTMLElement;
-
     if (target.dataset.x && target.dataset.y) {
       const x = parseInt(target.dataset.x);
       const y = parseInt(target.dataset.y);
@@ -89,11 +89,11 @@ export default class GameController {
   }
 
   // dodaj false zeby nie pokazywac elementow
-  private renderComputerBoard() {
+  renderComputerBoard() {
     this.computerBoardElement.innerHTML = renderBoard(this.computer.gameboard);
   }
 
-  private renderPlayerBoard() {
+  renderPlayerBoard() {
     this.playerBoardElement.innerHTML = renderBoard(this.player.gameboard);
   }
 }
