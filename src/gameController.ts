@@ -1,4 +1,5 @@
 import { AIStrategy, RandomAIStrategy } from "./AIStrategy";
+import generateRandomBoard from "./BoardGenerator";
 import { renderBoard } from "./boardRenderer";
 import Gameboard from "./gameboard";
 import Player from "./player";
@@ -65,11 +66,11 @@ export default class GameController {
     });
   }
 
-  playerAttack(x: number, y: number): boolean {
-    if (this.gameState !== "playerTurn") return false;
+  playerAttack(x: number, y: number): void {
+    if (this.gameState !== "playerTurn") return;
 
     const point = new Point(x, y);
-    if (this.computer.gameboard.hasHit(point)) return false;
+    if (this.computer.gameboard.hasHit(point)) return;
     this.computer.gameboard.receiveAttack(point);
 
     this.emit({
@@ -86,7 +87,7 @@ export default class GameController {
           winner: "player",
         },
       });
-      return true;
+      return;
     }
 
     this.gameState = "computerTurn";
@@ -94,8 +95,7 @@ export default class GameController {
       type: "computerTurn",
     });
 
-    setTimeout(() => this.computerAttack(), 1000);
-    return true;
+    setTimeout(() => this.computerAttack(), 100);
   }
 
   private computerAttack(): void {
@@ -115,12 +115,12 @@ export default class GameController {
           winner: "computer",
         },
       });
+    } else {
+      this.gameState = "playerTurn";
+      this.emit({
+        type: "playerTurn",
+      });
     }
-
-    this.gameState = "playerTurn";
-    this.emit({
-      type: "playerTurn",
-    });
   }
 
   private isGameOver() {
@@ -128,6 +128,12 @@ export default class GameController {
       return this.player.gameboard.allShipsSunk();
     } else {
       return this.computer.gameboard.allShipsSunk();
+    }
+  }
+
+  generateRandomNewPlayerBoard() {
+    if (this.gameState === "notStarted") {
+      this.player.gameboard = generateRandomBoard();
     }
   }
 
