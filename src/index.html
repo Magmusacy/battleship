@@ -8,18 +8,28 @@
   <body>
     <script type="module" src="main.ts" defer></script>
 
-    <main class="w-full h-screen flex flex-col justify-center items-center">
+    <main class="w-full h-screen flex flex-col justify-between items-center">
       <h1
-        class="h-1/6 text-5xl font-extrabold text-blue-700 drop-shadow-lg mb-6 tracking-wide flex items-center"
+        class="text-5xl font-extrabold text-blue-700 drop-shadow-lg mb-4 tracking-wide flex items-center"
       >
         🚢 Battleship 🚢
       </h1>
-      <div class="h-0.5/6">
-        <div id="status"></div>
-        <button id="start-game">Start Game</button>
+      <div
+        class="h-0.5/6 w-screen flex flex-col justify-evenly items-center gap-2"
+      >
+        <button
+          id="start-game"
+          class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-opacity-50"
+        >
+          Start Game
+        </button>
+        <div
+          id="status"
+          class="min-h-12 min-w-64 border-t-2 text-center flex items-center justify-center"
+        ></div>
       </div>
       <div class="w-screen flex justify-evenly" id="game-container">
-        <div>
+        <div class="flex flex-col gap-2 p-4">
           <div
             class="font-mono text-center text-2xl border-gray-100 border-b-2"
           >
@@ -30,13 +40,13 @@
             <button
               class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50"
             >
-              Random board
+              Generate random board
             </button>
           </div>
         </div>
-        <div>
+        <div class="flex flex-col gap-2 p-4">
           <div
-            class="font-mono text-center text-2xl border-gray-100 border-b-2 mb-2"
+            class="font-mono text-center text-2xl border-gray-100 border-b-2"
           >
             Computer board
           </div>

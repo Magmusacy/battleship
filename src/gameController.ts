@@ -66,6 +66,12 @@ export default class GameController {
     });
   }
 
+  resetGame(): void {
+    this.gameState = "notStarted";
+    this.player.gameboard = generateRandomBoard();
+    this.computer.gameboard = generateRandomBoard();
+  }
+
   playerAttack(x: number, y: number): void {
     if (this.gameState !== "playerTurn") return;
 

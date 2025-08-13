@@ -1,3 +1,9 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer components {
+  .turn-indicator {
+    @apply opacity-80 pointer-events-none;
+  }
+}

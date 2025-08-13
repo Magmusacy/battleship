@@ -15,19 +15,20 @@ function isSideLabel(x: number, y: number): boolean {
 }
 
 function getSideLabel(x: number, y: number, alphabet: string): string {
-  const labelClass = "flex items-center justify-center";
+  const labelClass =
+    "flex items-center justify-center font-bold text-slate-700 select-none";
 
   if (x === 0 && y === 0) {
     return `<div class="${labelClass}"></div>`;
   } else if (x === 0) {
     return `
-      <div class="${labelClass}">
+      <div class="${labelClass} text-lg">
         ${y}
       </div>
     `;
   } else if (y === 0) {
     return `
-      <div class="${labelClass}">
+      <div class="${labelClass} text-lg">
         ${alphabet[x - 1]}
       </div>
     `;
@@ -49,26 +50,39 @@ export function renderBoard(gameboard: Gameboard, hideShips: boolean = false) {
       if (isSideLabel(x, y)) {
         boardCells += getSideLabel(x, y, alphabet);
       } else {
-        let cellClasses =
-          "w-8 h-8 border border-slate-600 cursor-pointer transition-colors hover:bg-blue-700 bg-blue-800 flex items-center justify-center";
         const point = new Point(x - 1, y - 1);
+        let cellClasses =
+          "w-8 h-8 cursor-pointer transition-all duration-200 flex items-center justify-center text-base font-semibold rounded-none border select-none";
         let content = "";
+        let hoverEffect = "";
 
         if (gameboard.hasHit(point)) {
           if (gameboard.hasShip(point)) {
-            cellClasses += " bg-red-200";
+            // Hit ship - explosion effect
+            cellClasses += " bg-red-500 border-red-600";
             content = "💥";
+            hoverEffect = "hover:scale-110 hover:bg-red-400";
           } else {
-            content = "❌";
+            // Miss - water splash effect
+            cellClasses += " bg-slate-400 border-slate-500";
+            content = "💧";
+            hoverEffect = "hover:scale-110 hover:bg-slate-300";
           }
         } else {
           if (gameboard.hasShip(point) && !hideShips) {
-            cellClasses += " bg-blue-100";
+            // Visible ship - metallic effect
+            cellClasses += " bg-emerald-500 border-emerald-600";
+            content = "🚢";
+            hoverEffect = "hover:scale-110 hover:bg-emerald-400";
+          } else {
+            // Empty water - ocean effect
+            cellClasses += " bg-blue-500 border-blue-600";
+            hoverEffect = "hover:scale-105 hover:bg-blue-400";
           }
         }
 
         boardCells += `
-          <div class="${cellClasses}"
+          <div class="${cellClasses} ${hoverEffect}"
             data-x="${x - 1}"
             data-y="${y - 1}"
             data-board-id="${gameboard.id}"
@@ -81,8 +95,10 @@ export function renderBoard(gameboard: Gameboard, hideShips: boolean = false) {
   }
 
   return `
-    <div class="grid [grid-template-columns:repeat(11,2rem)] [grid-template-rows:repeat(11,2rem)] text-center ">
-      ${boardCells}
+    <div class="p-4 bg-gradient-to-br from-slate-50 to-slate-100 rounded-xl border border-slate-200">
+      <div class="grid [grid-template-columns:repeat(11,2rem)] [grid-template-rows:repeat(11,2rem)] text-center">
+        ${boardCells}
+      </div>
     </div>
   `;
 }
