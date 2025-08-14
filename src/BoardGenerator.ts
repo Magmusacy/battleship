@@ -40,8 +40,6 @@ export default function generateRandomBoard(size: number = 10) {
 
         attempts++;
       }
-
-      console.log(attempts);
     }
   }
 

@@ -1,4 +1,4 @@
-import { AIStrategy, RandomAIStrategy } from "./AIStrategy";
+import { AIStrategy, RandomAIStrategy, SmartAIStrategy } from "./AIStrategy";
 import generateRandomBoard from "./BoardGenerator";
 import { renderBoard } from "./boardRenderer";
 import Gameboard from "./gameboard";
@@ -30,13 +30,10 @@ export default class GameController {
   constructor(
     player: Player,
     computer: Player,
-    aiStrategy: AIStrategy = new RandomAIStrategy()
+    aiStrategy: AIStrategy = new SmartAIStrategy()
   ) {
     this.player = player;
     this.computer = computer;
-    // this.setupEventListeners();
-    // this.renderComputerBoard();
-    // this.renderPlayerBoard();
     this.aiStrategy = aiStrategy;
   }
 
@@ -87,6 +84,7 @@ export default class GameController {
     });
 
     if (this.computer.gameboard.allShipsSunk()) {
+      this.gameState = "gameOver";
       this.emit({
         type: "gameOver",
         data: {
@@ -94,14 +92,14 @@ export default class GameController {
         },
       });
       return;
+    } else {
+      this.gameState = "computerTurn";
+      this.emit({
+        type: "computerTurn",
+      });
+
+      setTimeout(() => this.computerAttack(), 600);
     }
-
-    this.gameState = "computerTurn";
-    this.emit({
-      type: "computerTurn",
-    });
-
-    setTimeout(() => this.computerAttack(), 100);
   }
 
   private computerAttack(): void {
@@ -115,6 +113,7 @@ export default class GameController {
     });
 
     if (this.player.gameboard.allShipsSunk()) {
+      this.gameState = "gameOver";
       this.emit({
         type: "gameOver",
         data: {

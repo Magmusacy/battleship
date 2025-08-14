@@ -30,8 +30,8 @@ export default class UIController {
 
   renderComputerBoard() {
     this.computerBoardElement.innerHTML = renderBoard(
-      this.gameController.getComputer().gameboard,
-      true
+      this.gameController.getComputer().gameboard
+      // true
     );
   }
 
@@ -47,14 +47,12 @@ export default class UIController {
         break;
 
       case "playerTurn":
-        console.log("kolej gracza");
         this.playerBoardElement.classList.add("turn-indicator");
         this.computerBoardElement.classList.remove("turn-indicator");
         this.updateTurnStatus("Your turn", "text-green-500", "text-red-500");
         break;
 
       case "computerTurn":
-        console.log("kolej komputera");
         this.playerBoardElement.classList.remove("turn-indicator");
         this.computerBoardElement.classList.add("turn-indicator");
         this.updateTurnStatus(
